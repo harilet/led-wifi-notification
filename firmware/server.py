@@ -5,10 +5,12 @@ import time
 
 import config
 import webui
+from messages import MessageStore
 
 
 REASONS = {
     200: "OK",
+    201: "Created",
     202: "Accepted",
     400: "Bad Request",
     401: "Unauthorized",
@@ -26,6 +28,7 @@ class HttpServer:
         self.wifi = wifi
         self.buzzer = buzzer
         self.token = token
+        self.messages = MessageStore()
         self.started = False
         self.server = None
         self.started_ms = time.ticks_ms()
@@ -140,11 +143,13 @@ class HttpServer:
                         "GET /",
                         "GET /alert/status",
                         "GET /status",
+                        "GET /message",
                         "POST /alert",
                         "POST /notify",
                         "POST /ambient",
                         "POST /ack",
                         "POST /mute",
+                        "POST /message",
                     ],
                 },
             )
@@ -159,6 +164,22 @@ class HttpServer:
             )
         elif method == "GET" and path == "/status":
             await self.send(writer, 200, self.status())
+        elif method == "GET" and path == "/message":
+            items = self.messages.all()
+            await self.send(
+                writer, 200, {"ok": True, "count": len(items), "messages": items}
+            )
+        elif method == "POST" and path == "/message":
+            data = self.parse_body(body)
+            if data is None:
+                await self.send(writer, 400, {"ok": False, "error": "invalid json"})
+                return
+            try:
+                item = self.messages.add(data.get("username"), data.get("message"))
+            except ValueError as error:
+                await self.send(writer, 400, {"ok": False, "error": str(error)})
+                return
+            await self.send(writer, 201, {"ok": True, "message": item})
         elif method == "POST" and path == "/alert":
             data = self.parse_body(body)
             if data is None:

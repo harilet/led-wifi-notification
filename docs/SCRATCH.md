@@ -75,6 +75,15 @@ Append dated entries, keep top current, prune what is obvious from code.
 
 ## Session log
 
+### 2026-12-05 — In-memory message board
+
+- Added authenticated `POST /message` and `GET /message`; messages live only in RAM,
+  are bounded by `MESSAGE_LIMIT` (20), and validate username (32) and text (200) lengths.
+- Kept the existing security boundary: `/message` requires the token when `API_TOKEN` is set.
+- Updated the deploy file list, `/api`, README, AGENTS.md, and FEATURES.md.
+- Added `messaging.md` with copy-paste curl examples, limits, and errors; linked from README.
+- Verified with `py_compile` and ad-hoc stubbed tests; hardware test pending.
+
 ### 2026-11-08 — Flicker hunt, root cause, and reset
 
 - Investigated intermittent wrong colors on random LEDs: exonerated the render code

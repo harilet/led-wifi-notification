@@ -29,7 +29,7 @@ Deploy from this repo (replace the port if needed):
 
 ```bash
 for file in main.py config.py secrets.py protocol.py led.py buzzer.py \
-    button.py notifications.py server.py webui.py wifi_manager.py; do
+    button.py notifications.py messages.py server.py webui.py wifi_manager.py; do
   base/bin/mpremote connect /dev/ttyACM0 fs cp "firmware/$file" ":$file"
 done
 base/bin/mpremote connect /dev/ttyACM0 reset
@@ -57,6 +57,7 @@ Tooling facts:
 - `firmware/secrets.example.py` — template for `secrets.py` (WiFi credentials and API token).
 - `firmware/protocol.py` — notification defaults, validation, color parsing.
 - `firmware/notifications.py` — ambient state, priority queue, TTL, preemption, mute, status.
+- `firmware/messages.py` — bounded in-memory message board (no persistence).
 - `firmware/led.py` — gamma/HSV helpers, ambient and notification effects.
 - `firmware/buzzer.py` — non-blocking cue sequences; passive PWM or active on/off.
 - `firmware/button.py` — debounce and short/long press detection.
@@ -65,6 +66,7 @@ Tooling facts:
 - `firmware/wifi_manager.py` — WiFi connect, optional static IP, connection reporting.
 - `host/notify.py` — standard-library CLI for the REST API.
 - `README.md` — wiring, setup, API, tuning, troubleshooting. May lag behind code.
+- `messaging.md` — simple send/read guide for the message board.
 - `base/` — local gitignored Python venv containing `mpremote`; not app code.
 - `docs/` — session memory (`FEATURES.md`, `SCRATCH.md`).
 - `.gitignore` — excludes `firmware/secrets.py`, bytecode, `.venv/`, `/base`.
@@ -76,11 +78,12 @@ Tooling facts:
 - `config.ALERT_PRESETS`: key → `{type, label, color, pattern, sound, priority, ttl}`.
 - `config.ALERT_ORDER`: family-page button order.
 - In-memory state: ambient `{mood, brightness}`, current notification and queue, `muted`,
-  `last_alert_ms`, recent acknowledged IDs, and a per-boot ID.
+  `last_alert_ms`, recent acknowledged IDs, a per-boot ID, and the bounded message board.
 - Notification objects include `id`, `type`, `color`, `pattern`, `sound`, `priority`, `ttl`,
   `label`, `created`, `started`.
 - HTTP payloads: `/notify` JSON object, `/alert` `{"preset": "<key>"}`, `/ambient`
-  `{"mood": "...", "brightness": 0..1}`, `/mute` `{"muted": bool}`.
+  `{"mood": "...", "brightness": 0..1}`, `/mute` `{"muted": bool}`, `/message`
+  `{"username": "...", "message": "..."}`.
 - Family-page polling: `GET /alert/status?boot=<boot>&id=<id>` returns `active`, `pending`,
   `acknowledged`, or `ended`; it is read-only and public.
 

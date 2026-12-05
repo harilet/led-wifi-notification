@@ -42,11 +42,13 @@ firmware/
   buzzer.py          non-blocking cue player
   button.py          debounce and short/double/long press
   notifications.py   queue, priority, TTL, ambient state
+  messages.py        in-memory message board
   server.py          HTTP API and alert receiver
   webui.py           family alert web page
   wifi_manager.py    connect and reconnect
 host/
   notify.py          CLI to send notifications from a PC
+messaging.md         copy-paste guide for the message board
 ```
 
 ## Flash and deploy
@@ -77,7 +79,7 @@ host/
    ```bash
    pip install mpremote
    for file in main.py config.py secrets.py protocol.py led.py buzzer.py \
-       button.py notifications.py server.py webui.py wifi_manager.py; do
+       button.py notifications.py messages.py server.py webui.py wifi_manager.py; do
      mpremote connect /dev/ttyACM0 fs cp "firmware/$file" ":$file"
    done
    mpremote connect /dev/ttyACM0 reset
@@ -168,6 +170,28 @@ means the Pico restarted before the alert was dismissed.
 ### `GET /api`
 
 Authenticated JSON list of endpoints.
+
+### `POST /message`
+
+Authenticated in-memory message board:
+
+```json
+{"username": "Ada", "message": "Dinner at 7"}
+```
+
+Both fields are required strings. `username` is capped at 32 characters and
+`message` at 200 characters. Messages are kept in RAM only (cleared on reboot)
+and the board keeps the latest `MESSAGE_LIMIT` (default 20), dropping the oldest.
+
+### `GET /message`
+
+Authenticated, returns messages oldest to newest:
+
+```json
+{"ok": true, "count": 1, "messages": [{"username": "Ada", "message": "Dinner at 7"}]}
+```
+
+See `messaging.md` for a standalone send/read guide with copy-paste examples.
 
 ### `POST /notify`
 
@@ -284,6 +308,7 @@ Edit `firmware/config.py`:
 - `AMBIENT_BRIGHTNESS`, `NOTIFY_BRIGHTNESS`, `MAX_BRIGHTNESS`
 - `AMBIENT_MOODS`, `DEFAULT_AMBIENT_MOOD`
 - `ALERT_PRESETS`, `ALERT_ORDER`, `ALERT_COOLDOWN_MS`
+- `MESSAGE_LIMIT`, `MESSAGE_MAX_USERNAME`, `MESSAGE_MAX_TEXT`
 - `SOUND_REPEAT_MS`, `HIGH_REPEAT_MS`
 - `BUTTON_LONG_MS`
 - `BUZZER_PASSIVE`, `BUZZER_VOLUME`

@@ -19,6 +19,7 @@ Legend: `[x]` shipped, `[~]` in progress, `[ ]` idea.
 - [x] Family page shows live alert state and confirms acknowledgement when the physical button dismisses it.
 - [x] Public preset-only `POST /alert` with cooldown; control endpoints stay token-protected.
 - [x] Token-protected API: `/notify`, `/ambient`, `/ack`, `/mute`, `/status`, `/api`.
+- [x] Authenticated in-memory message board (`POST /message`, `GET /message`), bounded and RAM-only; usage guide in `messaging.md`.
 - [x] PC CLI in `host/notify.py` for status, notifications, ambient, ack, mute, demo.
 - [x] WiFi connect/reconnect and optional static IP.
 - [x] README with wiring, setup, API, tuning, and troubleshooting.
